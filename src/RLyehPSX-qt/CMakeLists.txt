@@ -1,4 +1,4 @@
-find_package(Qt6 6.12.0 COMPONENTS Core Gui Widgets LinguistTools REQUIRED)
+find_package(Qt6 6.12.0 COMPONENTS Core Gui GuiPrivate Widgets LinguistTools REQUIRED)
 
 include(CopyBaseTranslations)
 
@@ -154,8 +154,8 @@ set(TS_FILES
 add_executable(RLyehPSX-qt ${SRCS} ${QM_FILES})
 set_target_properties(RLyehPSX-qt PROPERTIES OUTPUT_NAME RLyehPSX)
 target_precompile_headers(RLyehPSX-qt PRIVATE "pch.h")
-target_include_directories(RLyehPSX-qt PRIVATE "${Qt6Gui_PRIVATE_INCLUDE_DIRS}" "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(RLyehPSX-qt PRIVATE core common imgui minizip scmversion Qt6::Core Qt6::Gui Qt6::Widgets)
+target_include_directories(RLyehPSX-qt PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(RLyehPSX-qt PRIVATE core common imgui minizip scmversion Qt6::Core Qt6::Gui Qt6::GuiPrivate Qt6::Widgets)
 
 # Our Qt builds may have exceptions on, so force them off.
 target_compile_definitions(RLyehPSX-qt PRIVATE QT_NO_EXCEPTIONS)
