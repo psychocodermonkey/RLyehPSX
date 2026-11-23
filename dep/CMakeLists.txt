@@ -13,6 +13,7 @@ add_subdirectory(imgui EXCLUDE_FROM_ALL)
 disable_compiler_warnings_for_target(imgui)
 add_subdirectory(simpleini EXCLUDE_FROM_ALL)
 disable_compiler_warnings_for_target(simpleini)
+add_subdirectory(RLyehPnakotic EXCLUDE_FROM_ALL)
 
 # Move SoundTouch from downloaded source to the vendored source directory
 set(SOUNDTOUCH_DLL ON CACHE BOOL "")

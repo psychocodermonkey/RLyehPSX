@@ -13,3 +13,4 @@ add_library(scmversion
   scmversion.h
 )
 
+target_link_libraries(scmversion PRIVATE RLyeh::Pnakotic)
