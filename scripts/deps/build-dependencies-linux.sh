@@ -70,7 +70,7 @@ if [ "${INSTALLDIR:0:1}" != "/" ]; then
 	INSTALLDIR="$PWD/$INSTALLDIR"
 fi
 
-FREETYPE=2.13.3
+FREETYPE=2.15.0
 HARFBUZZ=15.2.0
 LIBBACKTRACE=ad106d5fdd5d960bd33fae1c48a351af567fd075
 LIBJPEGTURBO=3.0.3
@@ -118,7 +118,7 @@ if [ "$SKIP_FREETYPE" != true ]; then
 		curl -C - -L -o "freetype-$FREETYPE.tar.xz" "https://sourceforge.net/projects/freetype/files/freetype2/$FREETYPE/freetype-$FREETYPE.tar.xz/download"
 	fi
 	cat >> SHASUMS <<EOF
-0550350666d427c74daeb85d5ac7bb353acba5f76956395995311a9c6f063289  freetype-$FREETYPE.tar.xz
+93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5  freetype-$FREETYPE.tar.xz
 EOF
 fi
 if [ "$SKIP_HARFBUZZ" != true ]; then
