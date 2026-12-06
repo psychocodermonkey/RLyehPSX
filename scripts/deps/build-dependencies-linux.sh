@@ -71,7 +71,7 @@ if [ "${INSTALLDIR:0:1}" != "/" ]; then
 fi
 
 FREETYPE=2.13.3
-HARFBUZZ=9.0.0
+HARFBUZZ=15.2.0
 LIBBACKTRACE=ad106d5fdd5d960bd33fae1c48a351af567fd075
 LIBJPEGTURBO=3.0.3
 LIBPNG=1.6.43
@@ -126,7 +126,7 @@ if [ "$SKIP_HARFBUZZ" != true ]; then
 		curl -C - -L -o "harfbuzz-$HARFBUZZ.tar.gz" "https://github.com/harfbuzz/harfbuzz/archive/refs/tags/$HARFBUZZ.tar.gz"
 	fi
 	cat >> SHASUMS <<EOF
-b7e481b109d19aefdba31e9f5888aa0cdfbe7608fed9a43494c060ce1f8a34d2  harfbuzz-$HARFBUZZ.tar.gz
+4e0a74d85b38a5ade5e4556e00d07fbfb9fa6b0ef24816949d46518fea89e2df  harfbuzz-$HARFBUZZ.tar.gz
 EOF
 fi
 if [ "$SKIP_LIBJPEG" != true ]; then
@@ -310,6 +310,9 @@ if [ "$SKIP_FREETYPE" != true ]; then
 			-DCMAKE_INSTALL_PREFIX="$INSTALLDIR" \
 			-DBUILD_SHARED_LIBS=ON \
 			-DHB_BUILD_UTILS=OFF \
+			-DHB_BUILD_RASTER=OFF \
+			-DHB_BUILD_VECTOR=OFF \
+			-DHB_BUILD_GPU=OFF \
 			-B build \
 			-G Ninja
 		cmake --build build --parallel
