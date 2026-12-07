@@ -73,7 +73,7 @@ fi
 FREETYPE=2.15.0
 HARFBUZZ=15.2.0
 LIBBACKTRACE=ad106d5fdd5d960bd33fae1c48a351af567fd075
-LIBJPEGTURBO=3.0.3
+LIBJPEGTURBO=3.2.1
 LIBPNG=1.6.59
 LIBWEBP=1.4.0
 SDL3=3.4.22
@@ -134,7 +134,7 @@ if [ "$SKIP_LIBJPEG" != true ]; then
 		curl -C - -L -O "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/$LIBJPEGTURBO/libjpeg-turbo-$LIBJPEGTURBO.tar.gz"
 	fi
 	cat >> SHASUMS <<EOF
-343e789069fc7afbcdfe44dbba7dbbf45afa98a15150e079a38e60e44578865d  libjpeg-turbo-$LIBJPEGTURBO.tar.gz
+c27ad72a68da151177929aa969ae773a2da5ac2af9ce946079314fdac8cece7f  libjpeg-turbo-$LIBJPEGTURBO.tar.gz
 EOF
 fi
 if [ "$SKIP_LIBPNG" != true ]; then
@@ -229,6 +229,9 @@ if [ "$SKIP_LIBJPEG" != true ]; then
 		-DCMAKE_INSTALL_PREFIX="$INSTALLDIR" \
 		-DENABLE_STATIC=OFF \
 		-DENABLE_SHARED=ON \
+		-DWITH_TURBOJPEG=OFF \
+		-DWITH_TOOLS=OFF \
+		-DWITH_TESTS=OFF \
 		-B build \
 		-G Ninja
 	cmake --build build --parallel

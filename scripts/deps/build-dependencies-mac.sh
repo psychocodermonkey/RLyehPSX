@@ -43,7 +43,7 @@ HARFBUZZ=15.2.0
 SDL3=3.4.22
 ZSTD=1.5.6
 LIBPNG=1.6.59
-LIBJPEGTURBO=3.0.3
+LIBJPEGTURBO=3.2.1
 LIBWEBP=1.4.0
 PLUTOSVG=0.0.8
 # PlutoVG pin rationale:
@@ -80,7 +80,7 @@ cat > SHASUMS <<EOF
 93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5  freetype-$FREETYPE.tar.xz
 4e0a74d85b38a5ade5e4556e00d07fbfb9fa6b0ef24816949d46518fea89e2df  harfbuzz-$HARFBUZZ.tar.gz
 2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5  libpng-$LIBPNG.tar.gz
-343e789069fc7afbcdfe44dbba7dbbf45afa98a15150e079a38e60e44578865d  libjpeg-turbo-$LIBJPEGTURBO.tar.gz
+c27ad72a68da151177929aa969ae773a2da5ac2af9ce946079314fdac8cece7f  libjpeg-turbo-$LIBJPEGTURBO.tar.gz
 61f873ec69e3be1b99535634340d5bde750b2e4447caa1db9f61be3fd49ab1e5  libwebp-$LIBWEBP.tar.gz
 60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427  SDL3-$SDL3.tar.gz
 8c29e06cf42aacc1eafc4077ae2ec6c6fcb96a626157e0593d5e82a34fd403c1  zstd-$ZSTD.tar.gz
@@ -151,11 +151,17 @@ cd "libjpeg-turbo-$LIBJPEGTURBO"
 cmake "${CMAKE_COMMON[@]}" "$CMAKE_ARCH_X64" \
 	-DENABLE_STATIC=OFF \
 	-DENABLE_SHARED=ON \
+	-DWITH_TURBOJPEG=OFF \
+	-DWITH_TOOLS=OFF \
+	-DWITH_TESTS=OFF \
 	-B build
 make -C build "-j$NPROCS"
 cmake "${CMAKE_COMMON[@]}" "$CMAKE_ARCH_ARM64" \
 	-DENABLE_STATIC=OFF \
 	-DENABLE_SHARED=ON \
+	-DWITH_TURBOJPEG=OFF \
+	-DWITH_TOOLS=OFF \
+	-DWITH_TESTS=OFF \
 	-B build-arm64
 make -C build-arm64 "-j$NPROCS"
 merge_binaries $(realpath build) $(realpath build-arm64)
