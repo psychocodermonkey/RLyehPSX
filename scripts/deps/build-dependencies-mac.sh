@@ -42,7 +42,7 @@ FREETYPE=2.15.0
 HARFBUZZ=15.2.0
 SDL3=3.4.22
 ZSTD=1.5.6
-LIBPNG=1.6.43
+LIBPNG=1.6.59
 LIBJPEGTURBO=3.0.3
 LIBWEBP=1.4.0
 PLUTOSVG=0.0.8
@@ -79,7 +79,7 @@ CMAKE_ARCH_UNIVERSAL=-DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
 cat > SHASUMS <<EOF
 93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5  freetype-$FREETYPE.tar.xz
 4e0a74d85b38a5ade5e4556e00d07fbfb9fa6b0ef24816949d46518fea89e2df  harfbuzz-$HARFBUZZ.tar.gz
-6a5ca0652392a2d7c9db2ae5b40210843c0bbc081cbd410825ab00cc59f14a6c  libpng-$LIBPNG.tar.xz
+2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5  libpng-$LIBPNG.tar.gz
 343e789069fc7afbcdfe44dbba7dbbf45afa98a15150e079a38e60e44578865d  libjpeg-turbo-$LIBJPEGTURBO.tar.gz
 61f873ec69e3be1b99535634340d5bde750b2e4447caa1db9f61be3fd49ab1e5  libwebp-$LIBWEBP.tar.gz
 60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427  SDL3-$SDL3.tar.gz
@@ -100,7 +100,7 @@ EOF
 curl -L \
 	-o "freetype-$FREETYPE.tar.xz" "https://sourceforge.net/projects/freetype/files/freetype2/$FREETYPE/freetype-$FREETYPE.tar.xz/download" \
 	-o "harfbuzz-$HARFBUZZ.tar.gz" "https://github.com/harfbuzz/harfbuzz/archive/refs/tags/$HARFBUZZ.tar.gz" \
-	-O "https://downloads.sourceforge.net/project/libpng/libpng16/$LIBPNG/libpng-$LIBPNG.tar.xz" \
+	-o "libpng-$LIBPNG.tar.gz" "https://github.com/pnggroup/libpng/archive/refs/tags/v$LIBPNG.tar.gz" \
 	-O "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/$LIBJPEGTURBO/libjpeg-turbo-$LIBJPEGTURBO.tar.gz" \
 	-O "https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$LIBWEBP.tar.gz" \
 	-O "https://github.com/libsdl-org/SDL/releases/download/release-$SDL3/SDL3-$SDL3.tar.gz" \
@@ -125,7 +125,7 @@ fi
 
 echo "Installing libpng..."
 rm -fr "libpng-$LIBPNG"
-tar xf "libpng-$LIBPNG.tar.xz"
+tar xf "libpng-$LIBPNG.tar.gz"
 cd "libpng-$LIBPNG"
 cmake "${CMAKE_COMMON[@]}" "$CMAKE_ARCH_X64" \
 	-DBUILD_SHARED_LIBS=ON \

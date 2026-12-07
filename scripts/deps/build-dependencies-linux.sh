@@ -74,7 +74,7 @@ FREETYPE=2.15.0
 HARFBUZZ=15.2.0
 LIBBACKTRACE=ad106d5fdd5d960bd33fae1c48a351af567fd075
 LIBJPEGTURBO=3.0.3
-LIBPNG=1.6.43
+LIBPNG=1.6.59
 LIBWEBP=1.4.0
 SDL3=3.4.22
 QT=6.12.1
@@ -139,10 +139,10 @@ EOF
 fi
 if [ "$SKIP_LIBPNG" != true ]; then
 	if [ "$SKIP_DOWNLOAD" != true ]; then
-		curl -C - -L -O "https://downloads.sourceforge.net/project/libpng/libpng16/$LIBPNG/libpng-$LIBPNG.tar.xz"
+		curl -C - -L -o "libpng-$LIBPNG.tar.gz" "https://github.com/pnggroup/libpng/archive/refs/tags/v$LIBPNG.tar.gz"
 	fi
 	cat >> SHASUMS <<EOF
-6a5ca0652392a2d7c9db2ae5b40210843c0bbc081cbd410825ab00cc59f14a6c  libpng-$LIBPNG.tar.xz
+2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5  libpng-$LIBPNG.tar.gz
 EOF
 fi
 if [ "$SKIP_LIBWEBP" != true ]; then
@@ -202,7 +202,7 @@ cd ..
 if [ "$SKIP_LIBPNG" != true ]; then
 	echo "Building libpng..."
 	rm -fr "libpng-$LIBPNG"
-	tar xf "libpng-$LIBPNG.tar.xz"
+	tar xf "libpng-$LIBPNG.tar.gz"
 	cd "libpng-$LIBPNG"
 	cmake -DCMAKE_BUILD_TYPE=Release \
 		-DCMAKE_PREFIX_PATH="$INSTALLDIR" \
