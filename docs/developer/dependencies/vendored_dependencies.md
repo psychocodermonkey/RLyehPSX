@@ -22,7 +22,7 @@ Versions marked **unrecorded snapshot** have no authoritative release or version
 | RAInterface | Unrecorded snapshot | Windows only (legacy) | Vendored | MIT | No | [RetroAchievements/RAInterface](https://github.com/RetroAchievements/RAInterface) |
 | rapidyaml | Unrecorded snapshot | Both | Vendored | MIT | No | [biojppm/rapidyaml](https://github.com/biojppm/rapidyaml) |
 | rcheevos | 11.5 | Both | Vendored | MIT | No | [RetroAchievements/rcheevos](https://github.com/RetroAchievements/rcheevos) |
-| ReShade FX | Unrecorded snapshot | Both | Vendored | BSD-3-Clause | No | [crosire/reshade](https://github.com/crosire/reshade) |
+| ReShade FX | 5.9.1 | Both | Vendored | BSD-3-Clause | Yes | [crosire/reshade](https://github.com/crosire/reshade) |
 | RISC-V disassembler | Unrecorded snapshot | Both (RISC-V) | Vendored | MIT | No | [michaeljclark/riscv-disassembler](https://github.com/michaeljclark/riscv-disassembler) |
 | SimpleIni | 4.22 | Both | Vendored | MIT | No | [brofield/simpleini](https://github.com/brofield/simpleini) |
 | SoundTouch | 2.4.1 | Both | Vendored | LGPL-2.1-or-later | Yes | [SoundTouch](https://www.surina.net/soundtouch/) |
