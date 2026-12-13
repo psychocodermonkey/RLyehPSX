@@ -10,7 +10,7 @@ Versions marked **unrecorded snapshot** have no authoritative release or version
 | cubeb | [`6d5e5e6`](https://github.com/mozilla/cubeb/commit/6d5e5e6470aa0836139a1feb79793a33db227d3e) plus local changes | Both | Vendored | ISC | Yes | [mozilla/cubeb](https://github.com/mozilla/cubeb) |
 | D3D12 Memory Allocator | 2.1.0-development (2023-07-05) | Windows only | Vendored | MIT | No | [GPUOpen D3D12MA](https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator) |
 | fast_float | Unrecorded snapshot | Both | Vendored | MIT or Apache-2.0 | No | [fastfloat/fast_float](https://github.com/fastfloat/fast_float) |
-| FFmpeg headers | 7.1.5 | Both (Linux fallback) | Vendored | LGPL-2.1-or-later; component terms vary | No | [FFmpeg/FFmpeg](https://github.com/FFmpeg/FFmpeg) |
+| FFmpeg headers | 9.1 | Both (Linux fallback) | Vendored | LGPL-2.1-or-later; component terms vary | No | [FFmpeg/FFmpeg](https://github.com/FFmpeg/FFmpeg) |
 | fmt | 12.2.0 | Both | Vendored | MIT | No | [fmtlib/fmt](https://github.com/fmtlib/fmt) |
 | glad | Generator 2.0.5 | Both (OpenGL enabled) | Vendored | (WTFPL or CC0-1.0) and Apache-2.0 | No | [Dav1dde/glad](https://github.com/Dav1dde/glad) |
 | GoogleTest | Unrecorded snapshot | Both | Vendored | BSD-3-Clause | No | [google/googletest](https://github.com/google/googletest) |
@@ -37,7 +37,7 @@ Versions marked **unrecorded snapshot** have no authoritative release or version
 
 - Platform means use by the macOS and/or Linux CMake builds. Architecture or feature qualifiers narrow that use. Windows-only entries are retained for inventory completeness but are outside the current macOS/Linux build path.
 - **Yes** in Modifications means repository evidence of a change to third-party source. **No** means no such change was identified from repository evidence; it is not an upstream byte-for-byte comparison. Project integration in `dep/CMakeLists.txt` is excluded from this flag; edits inside a vendored tree count. Cubeb's retained WASAPI behavior and build changes are described below; KissFFT has C++-adapted source files, and SoundTouch has a documented local CMake change in `dep/soundtouch/CMakeLists.txt`.
-- FFmpeg's vendored directory contains headers only. The macOS build script separately fetches and builds FFmpeg 7.1.5. Linux uses installed FFmpeg headers when found and falls back to the bundled headers otherwise. The bundled header version and fetched version coincide.
+- FFmpeg's vendored directory contains headers only. The macOS build script separately fetches and builds FFmpeg 9.1. Linux uses installed FFmpeg headers when found and falls back to the bundled headers otherwise. The bundled header version and fetched version coincide.
 - License labels summarize the main project terms and do not replace a file-by-file license review. WinPixEventRuntime has no discernible license notice in its vendored package.
 - `dep/msvc` contains project Visual Studio build-property files and is not a third-party dependency.
 - Zydis vendors Zycore-C as a nested dependency.
@@ -74,7 +74,6 @@ For `d3d12ma`, `glad`, `minizip`, `vixl`, and `zydis`, the source is identical; 
 
 | Dependency       | R'Lyeh PSX | DuckStation   | Interpretation                                                    |
 |------------------|-----------:|---------------|-------------------------------------------------------------------|
-| FFmpeg           | 7.0.2      | 8.1           | DuckStation provides a potential upgrade reference.               |
 | fmt              | 12.2.0     | 12.1.0        | R'Lyeh PSX is intentionally newer.                                |
 | rcheevos         | 11.5.0     | 12.3.0        | DuckStation provides a potential upgrade reference.               |
 | Vulkan-Headers   | 1.3.279    | 1.4.337       | DuckStation provides a potential upgrade reference.               |

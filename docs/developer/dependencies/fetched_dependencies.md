@@ -13,7 +13,7 @@ Versions are script pins, not a claim about the currently installed `deps/` dire
 | libwebp | 1.4.0 | Both | Fetched | BSD-3-Clause | No | [webmproject/libwebp](https://chromium.googlesource.com/webm/libwebp) |
 | SDL3 | 3.4.22 | Both | Fetched | Zlib | No | [libsdl-org/SDL](https://github.com/libsdl-org/SDL) |
 | Zstandard | 1.5.6 | Both | Fetched | BSD-2-Clause or GPL-2.0 | No | [facebook/zstd](https://github.com/facebook/zstd) |
-| FFmpeg | 7.1.5 | macOS | Fetched | LGPL-2.1-or-later; component/build terms vary | No | [FFmpeg/FFmpeg](https://github.com/FFmpeg/FFmpeg) |
+| FFmpeg | 9.1 | macOS | Fetched | LGPL-2.1-or-later; component/build terms vary | No | [FFmpeg/FFmpeg](https://github.com/FFmpeg/FFmpeg) |
 | MoltenVK | 1.4.2 | macOS | Fetched | Apache-2.0 | No | [KhronosGroup/MoltenVK](https://github.com/KhronosGroup/MoltenVK) |
 | Qt Base | 6.12.1 | Both | Fetched | [Module/file-specific](https://doc.qt.io/qt-6.12/licensing.html) (LGPL, GPL, or commercial) | Yes | [qt/qtbase](https://github.com/qt/qtbase) |
 | Qt Image Formats | 6.12.1 | Both | Fetched | [Module/file-specific](https://doc.qt.io/qt-6.12/licensing.html) (LGPL, GPL, or commercial) | No | [qt/qtimageformats](https://github.com/qt/qtimageformats) |
