@@ -1809,6 +1809,7 @@ bool MediaCaptureMF::ProcessAudioPackets(s64 video_pts, Error* error)
   X(avcodec_receive_packet)                                                                                            \
   X(avcodec_parameters_from_context)                                                                                   \
   X(avcodec_get_hw_config)                                                                                             \
+  X(avcodec_get_supported_config)                                                                                      \
   X(av_codec_iterate)                                                                                                  \
   X(av_packet_alloc)                                                                                                   \
   X(av_packet_free)                                                                                                    \
@@ -2158,17 +2159,27 @@ bool MediaCaptureFFmpeg::InternalBeginCapture(float fps, float aspect, u32 sampl
       return false;
     }
 
-    // Default to YUV 4:2:0 if the codec doesn't specify a pixel format.
+    // Default to YUV 4:2:0 if the codec supports all pixel formats.
     AVPixelFormat sw_pix_fmt = AV_PIX_FMT_YUV420P;
-    if (vcodec->pix_fmts)
+    const void* configs = nullptr;
+    res = wrap_avcodec_get_supported_config(m_video_codec_context, vcodec, AV_CODEC_CONFIG_PIX_FORMAT, 0, &configs,
+                                            nullptr);
+    if (res < 0)
     {
-      // Prefer YUV420 given the choice, but otherwise fall back to whatever it supports.
-      sw_pix_fmt = vcodec->pix_fmts[0];
-      for (u32 i = 0; vcodec->pix_fmts[i] != AV_PIX_FMT_NONE; i++)
+      SetAVError(error, "avcodec_get_supported_config() for video failed: ", res);
+      return false;
+    }
+
+    const AVPixelFormat* pix_fmts = static_cast<const AVPixelFormat*>(configs);
+    if (pix_fmts && pix_fmts[0] != AV_PIX_FMT_NONE)
+    {
+      // Prefer YUV420 when available; otherwise use the codec's first format.
+      sw_pix_fmt = pix_fmts[0];
+      for (u32 i = 0; pix_fmts[i] != AV_PIX_FMT_NONE; i++)
       {
-        if (vcodec->pix_fmts[i] == AV_PIX_FMT_YUV420P)
+        if (pix_fmts[i] == AV_PIX_FMT_YUV420P)
         {
-          sw_pix_fmt = vcodec->pix_fmts[i];
+          sw_pix_fmt = AV_PIX_FMT_YUV420P;
           break;
         }
       }
@@ -2363,19 +2374,32 @@ bool MediaCaptureFFmpeg::InternalBeginCapture(float fps, float aspect, u32 sampl
     wrap_av_channel_layout_default(&m_audio_codec_context->ch_layout, AUDIO_CHANNELS);
 #endif
 
-    bool supports_format = false;
-    for (const AVSampleFormat* p = acodec->sample_fmts; *p != AV_SAMPLE_FMT_NONE; p++)
+    const void* configs = nullptr;
+    res = wrap_avcodec_get_supported_config(m_audio_codec_context, acodec, AV_CODEC_CONFIG_SAMPLE_FORMAT, 0, &configs,
+                                            nullptr);
+    if (res < 0)
     {
-      if (*p == m_audio_codec_context->sample_fmt)
+      SetAVError(error, "avcodec_get_supported_config() for audio failed: ", res);
+      return false;
+    }
+
+    const AVSampleFormat* sample_fmts = static_cast<const AVSampleFormat*>(configs);
+    bool supports_format = !sample_fmts; // Null means all formats are supported.
+    if (sample_fmts)
+    {
+      for (const AVSampleFormat* p = sample_fmts; *p != AV_SAMPLE_FMT_NONE; p++)
       {
-        supports_format = true;
-        break;
+        if (*p == AV_SAMPLE_FMT_S16)
+        {
+          supports_format = true;
+          break;
+        }
       }
     }
     if (!supports_format)
     {
       WARNING_LOG("Audio codec '{}' does not support S16 samples, using default.", acodec->name);
-      m_audio_codec_context->sample_fmt = acodec->sample_fmts[0];
+      m_audio_codec_context->sample_fmt = sample_fmts[0];
       m_swr_context = wrap_swr_alloc();
       if (!m_swr_context)
       {

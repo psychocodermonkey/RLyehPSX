@@ -24,6 +24,55 @@ merge_binaries() {
   popd
 }
 
+merge_installations() {
+  local X86DIR="$1" ARMDIR="$2" INSTALLDIR="$3"
+  local SOURCE OTHER BIN COUNTERPART INSTALLED TYPE REL
+  local IFS
+
+  if [ ! -d "$X86DIR" ] || [ ! -d "$ARMDIR" ]; then
+    echo "Missing staged installation: $X86DIR or $ARMDIR" >&2
+    return 1
+  fi
+
+  for REL in include lib/pkgconfig; do
+    if [ -e "$X86DIR/$REL" ] || [ -e "$ARMDIR/$REL" ]; then
+      diff -qr "$X86DIR/$REL" "$ARMDIR/$REL" || {
+        echo "Staged installation metadata differs: $REL" >&2
+        return 1
+      }
+    fi
+  done
+
+  for SOURCE in "$X86DIR" "$ARMDIR"; do
+    if [ "$SOURCE" = "$X86DIR" ]; then OTHER="$ARMDIR"; else OTHER="$X86DIR"; fi
+    while IFS= read -r BIN; do
+      TYPE=$(file "$BIN") || return 1
+      if [[ "$TYPE" == *"Mach-O "* ]]; then
+        COUNTERPART="$OTHER/${BIN#"$SOURCE/"}"
+        if [ ! -f "$COUNTERPART" ] || ! file "$COUNTERPART" | grep -q 'Mach-O '; then
+          echo "Missing Mach-O architecture counterpart: $COUNTERPART" >&2
+          return 1
+        fi
+      fi
+    done < <(find "$SOURCE" -type f)
+  done
+
+  merge_binaries "$X86DIR" "$ARMDIR"
+  mkdir -p "$INSTALLDIR"
+  cp -a "$X86DIR/." "$INSTALLDIR/"
+
+  while IFS= read -r BIN; do
+    TYPE=$(file "$BIN") || return 1
+    if [[ "$TYPE" == *"Mach-O "* ]]; then
+      INSTALLED="$INSTALLDIR/${BIN#"$X86DIR/"}"
+      if ! lipo -verify_arch x86_64 "$INSTALLED" || ! lipo -verify_arch arm64 "$INSTALLED"; then
+        echo "Installed binary is not universal: $INSTALLED" >&2
+        return 1
+      fi
+    fi
+  done < <(find "$X86DIR" -type f)
+}
+
 if [ "$#" -ne 1 ]; then
     echo "Syntax: $0 <output directory>"
     exit 1
@@ -50,7 +99,7 @@ PLUTOSVG=0.0.8
 # - selected as current upstream release
 # - satisfies PlutoSVG 0.0.8 CMake requirement: find_package(plutovg 1.0.0 ...)
 PLUTOVG=1.3.3
-FFMPEG=7.1.5
+FFMPEG=9.1
 MOLTENVK=1.4.2
 QT=6.12.1
 SHADERC=2026.3
@@ -84,7 +133,7 @@ c27ad72a68da151177929aa969ae773a2da5ac2af9ce946079314fdac8cece7f  libjpeg-turbo-
 61f873ec69e3be1b99535634340d5bde750b2e4447caa1db9f61be3fd49ab1e5  libwebp-$LIBWEBP.tar.gz
 60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427  SDL3-$SDL3.tar.gz
 8c29e06cf42aacc1eafc4077ae2ec6c6fcb96a626157e0593d5e82a34fd403c1  zstd-$ZSTD.tar.gz
-de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f  ffmpeg-$FFMPEG.tar.xz
+1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433  ffmpeg-$FFMPEG.tar.xz
 6864db532f1dbbdb621a8d0ec13f24edae318fd9269dd3dd0cdff791334bb1cb  v$MOLTENVK.tar.gz
 cd837bb9fd631e20439a04eaa0c2f252f19ad92fdf5adf10229d0fbc2fab2d53  qtbase-everywhere-src-$QT.tar.xz
 20a40732228cf0734c5b2335d4a816c1cab97dcdcc6d13073c0b1065e1c6c608  qtimageformats-everywhere-src-$QT.tar.xz
@@ -299,6 +348,8 @@ LDFLAGS="-dead_strip $LDFLAGS" CFLAGS="-Os $CFLAGS" CXXFLAGS="-Os $CXXFLAGS" \
 	--enable-protocol=file
 make "-j$NPROCS"
 cd ..
+X86_STAGE="$PWD/stage-x86_64"
+DESTDIR="$X86_STAGE" make -C build INSTALL_NAME_DIR="$INSTALLDIR/lib" install
 mkdir build-arm64
 cd build-arm64
 LDFLAGS="-dead_strip $LDFLAGS" CFLAGS="-Os $CFLAGS" CXXFLAGS="-Os $CXXFLAGS" \
@@ -312,10 +363,10 @@ LDFLAGS="-dead_strip $LDFLAGS" CFLAGS="-Os $CFLAGS" CXXFLAGS="-Os $CXXFLAGS" \
 	--enable-protocol=file
 make "-j$NPROCS"
 cd ..
-merge_binaries $(realpath build) $(realpath build-arm64)
-cd build
-make install
-cd ../..
+ARM_STAGE="$PWD/stage-arm64"
+DESTDIR="$ARM_STAGE" make -C build-arm64 INSTALL_NAME_DIR="$INSTALLDIR/lib" install
+merge_installations "$X86_STAGE$INSTALLDIR" "$ARM_STAGE$INSTALLDIR" "$INSTALLDIR"
+cd ..
 
 # MoltenVK already builds universal binaries, nothing special to do here.
 echo "Installing MoltenVK..."
