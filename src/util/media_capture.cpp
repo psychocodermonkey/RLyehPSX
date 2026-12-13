@@ -2112,8 +2112,14 @@ bool MediaCaptureFFmpeg::InternalBeginCapture(float fps, float aspect, u32 sampl
       }
     }
 
-    // FFmpeg decides whether mp4, mkv, etc should use h264 or mpeg4 as their default codec by whether x264 was enabled
-    // But there's a lot of other h264 encoders (e.g. hardware encoders) we may want to use instead
+#if defined(__linux__)
+    // Prefer the software MPEG-4 encoder for MP4 capture, since a compiled hardware encoder may be unusable.
+    if (!vcodec && std::strcmp(output_format->name, "mp4") == 0 &&
+        wrap_avformat_query_codec(output_format, AV_CODEC_ID_MPEG4, FF_COMPLIANCE_NORMAL))
+      vcodec = wrap_avcodec_find_encoder(AV_CODEC_ID_MPEG4);
+#endif
+
+    // Prefer H.264 where available for other formats and platforms.
     if (!vcodec && wrap_avformat_query_codec(output_format, AV_CODEC_ID_H264, FF_COMPLIANCE_NORMAL))
       vcodec = wrap_avcodec_find_encoder(AV_CODEC_ID_H264);
     if (!vcodec)
@@ -2138,7 +2144,7 @@ bool MediaCaptureFFmpeg::InternalBeginCapture(float fps, float aspect, u32 sampl
     m_video_codec_context->height = m_video_height;
     m_video_codec_context->sample_aspect_ratio = wrap_av_d2q(aspect, 100000);
     wrap_av_reduce(&m_video_codec_context->time_base.num, &m_video_codec_context->time_base.den, 10000,
-                   static_cast<s64>(static_cast<double>(fps) * 10000.0), std::numeric_limits<s32>::max());
+                   static_cast<s64>(static_cast<double>(fps) * 10000.0), 65535);
 
     // Map input pixel format.
     static constexpr const std::pair<GPUTexture::Format, AVPixelFormat> texture_pf_mapping[] = {
