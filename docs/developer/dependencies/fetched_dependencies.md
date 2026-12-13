@@ -26,7 +26,7 @@ Versions are script pins, not a claim about the currently installed `deps/` dire
 | PlutoSVG | 0.0.8 | Both | Fetched | MIT | No | [sammycage/plutosvg](https://github.com/sammycage/plutosvg) |
 | PlutoVG | 1.3.3 | Both | Fetched | MIT | No | [sammycage/plutovg](https://github.com/sammycage/plutovg) |
 | shaderc | 2026.3 | Both | Fetched | Apache-2.0; synced dependencies have separate terms | No | [google/shaderc](https://github.com/google/shaderc) |
-| SPIRV-Cross | `vulkan-sdk-1.3.290.0` | Both | Fetched (Git) | Apache-2.0 | No | [KhronosGroup/SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) |
+| SPIRV-Cross | `vulkan-sdk-1.4.363.0` | Both | Fetched (Git) | Apache-2.0 | No | [KhronosGroup/SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) |
 
 ## Modification and pin notes
 

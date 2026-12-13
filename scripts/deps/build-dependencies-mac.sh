@@ -105,7 +105,7 @@ QT=6.12.1
 SHADERC=2026.3
 
 CPUINFO=66ee79c038d70dad9f08705b2c9b3e58f6d8f512
-SPIRV_CROSS=vulkan-sdk-1.3.290.0
+SPIRV_CROSS=vulkan-sdk-1.4.363.0
 
 mkdir -p deps-build
 cd deps-build

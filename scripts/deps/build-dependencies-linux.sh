@@ -88,7 +88,7 @@ PLUTOSVG=0.0.8
 # - satisfies PlutoSVG 0.0.8 CMake requirement: find_package(plutovg 1.0.0 ...)
 # - NOT a proven historical pin used during PlutoSVG 0.0.8 development
 PLUTOVG=1.3.3
-SPIRV_CROSS=vulkan-sdk-1.3.290.0
+SPIRV_CROSS=vulkan-sdk-1.4.363.0
 
 mkdir -p deps-build
 cd deps-build
