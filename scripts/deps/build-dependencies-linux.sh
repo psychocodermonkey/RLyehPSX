@@ -72,16 +72,16 @@ fi
 
 FREETYPE=2.15.0
 HARFBUZZ=15.2.0
-LIBBACKTRACE=ad106d5fdd5d960bd33fae1c48a351af567fd075
+LIBBACKTRACE=0b9b49cf4a2c9229fc052d6716e1528b2f23e91a
 LIBJPEGTURBO=3.2.1
 LIBPNG=1.6.59
-LIBWEBP=1.4.0
+LIBWEBP=1.6.0
 SDL3=3.4.22
 QT=6.12.1
 ZSTD=1.5.6
 SHADERC=2026.3
 
-CPUINFO=66ee79c038d70dad9f08705b2c9b3e58f6d8f512
+CPUINFO=0d9e8c783663a96e299a6d9ee5ae5bb5ed96e07a
 PLUTOSVG=0.0.8
 # PlutoVG pin rationale:
 # - selected as current upstream release
@@ -105,9 +105,9 @@ if [ "$SKIP_DOWNLOAD" != true ]; then
 fi
 
 cat > SHASUMS <<EOF
-fd6f417fe9e3a071cf1424a5152d926a34c4a3c5070745470be6cf12a404ed79  $LIBBACKTRACE.zip
+91a99d12b3cab07d60569fc88527c92614e1880bbcacc1faac812a5d4e97bf9b  $LIBBACKTRACE.zip
 60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427  SDL3-$SDL3.tar.gz
-e3d09aa27ec50da6310da45d1ec6b2e903c367a1455d8ee350bda12b9dedf556  cpuinfo-$CPUINFO.tar.gz
+5df2d76b52acb005e5b8df27fccbf7e4848a45f14bb21d1f85c2f77e4684038c  cpuinfo-$CPUINFO.tar.gz
 49d5cfe772d3aa10cd4879f2f6e189f5083c08e4c8ea01bf3d5b87c97dfca7d2  plutosvg-$PLUTOSVG.tar.gz
 2b0d17a6e016f47b86f9c00e2cb82600041b1ea1f7d2a00c2d46ae542cbfed3c  plutovg-$PLUTOVG.tar.gz
 ee493ccf1b3038b4ef2fe024664c5eb2dc4bcc1f6b05b33e3909de0e19c81024  shaderc-$SHADERC.tar.gz
@@ -150,7 +150,7 @@ if [ "$SKIP_LIBWEBP" != true ]; then
 		curl -C - -L -O "https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$LIBWEBP.tar.gz"
 	fi
 	cat >> SHASUMS <<EOF
-61f873ec69e3be1b99535634340d5bde750b2e4447caa1db9f61be3fd49ab1e5  libwebp-$LIBWEBP.tar.gz
+e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564  libwebp-$LIBWEBP.tar.gz
 EOF
 fi
 if [ "$SKIP_ZSTD" != true ]; then

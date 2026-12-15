@@ -93,7 +93,7 @@ SDL3=3.4.22
 ZSTD=1.5.6
 LIBPNG=1.6.59
 LIBJPEGTURBO=3.2.1
-LIBWEBP=1.4.0
+LIBWEBP=1.6.0
 PLUTOSVG=0.0.8
 # PlutoVG pin rationale:
 # - selected as current upstream release
@@ -104,7 +104,7 @@ MOLTENVK=1.4.2
 QT=6.12.1
 SHADERC=2026.3
 
-CPUINFO=66ee79c038d70dad9f08705b2c9b3e58f6d8f512
+CPUINFO=0d9e8c783663a96e299a6d9ee5ae5bb5ed96e07a
 SPIRV_CROSS=vulkan-sdk-1.4.363.0
 
 mkdir -p deps-build
@@ -130,7 +130,7 @@ cat > SHASUMS <<EOF
 4e0a74d85b38a5ade5e4556e00d07fbfb9fa6b0ef24816949d46518fea89e2df  harfbuzz-$HARFBUZZ.tar.gz
 2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5  libpng-$LIBPNG.tar.gz
 c27ad72a68da151177929aa969ae773a2da5ac2af9ce946079314fdac8cece7f  libjpeg-turbo-$LIBJPEGTURBO.tar.gz
-61f873ec69e3be1b99535634340d5bde750b2e4447caa1db9f61be3fd49ab1e5  libwebp-$LIBWEBP.tar.gz
+e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564  libwebp-$LIBWEBP.tar.gz
 60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427  SDL3-$SDL3.tar.gz
 8c29e06cf42aacc1eafc4077ae2ec6c6fcb96a626157e0593d5e82a34fd403c1  zstd-$ZSTD.tar.gz
 1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433  ffmpeg-$FFMPEG.tar.xz
@@ -140,7 +140,7 @@ cd837bb9fd631e20439a04eaa0c2f252f19ad92fdf5adf10229d0fbc2fab2d53  qtbase-everywh
 6a7157a9a0556a129ae6582c7fbe57a0d6c0b83083cfcbd38d5d4a93b30c46e1  qtsvg-everywhere-src-$QT.tar.xz
 0d3d1a7eba32d1477f36211fb527c2c75f60cb10f3ddc41fdb804fd94147b640  qttools-everywhere-src-$QT.tar.xz
 5d537a0b849df9a0586fb20435ce232bc3e21e95025134f6ea8f5cc19622158a  qttranslations-everywhere-src-$QT.tar.xz
-e3d09aa27ec50da6310da45d1ec6b2e903c367a1455d8ee350bda12b9dedf556  cpuinfo-$CPUINFO.tar.gz
+5df2d76b52acb005e5b8df27fccbf7e4848a45f14bb21d1f85c2f77e4684038c  cpuinfo-$CPUINFO.tar.gz
 49d5cfe772d3aa10cd4879f2f6e189f5083c08e4c8ea01bf3d5b87c97dfca7d2  plutosvg-$PLUTOSVG.tar.gz
 2b0d17a6e016f47b86f9c00e2cb82600041b1ea1f7d2a00c2d46ae542cbfed3c  plutovg-$PLUTOVG.tar.gz
 ee493ccf1b3038b4ef2fe024664c5eb2dc4bcc1f6b05b33e3909de0e19c81024  shaderc-$SHADERC.tar.gz
@@ -283,6 +283,9 @@ cmake --install build
 cd ..
 
 echo "Installing WebP..."
+# libwebp 1.6.0 cannot configure a universal build with SIMD enabled.
+# Build each architecture separately and merge the staged installations.
+# TODO: Retry a direct universal build when a release includes the upstream fix.
 rm -fr "libwebp-$LIBWEBP"
 tar xf "libwebp-$LIBWEBP.tar.gz"
 cd "libwebp-$LIBWEBP"
@@ -299,6 +302,9 @@ cmake "${CMAKE_COMMON[@]}" "$CMAKE_ARCH_X64" \
 	-DBUILD_SHARED_LIBS=ON \
 	-B build
 make -C build "-j$NPROCS"
+echo "Staging x86_64 build..."
+X86_STAGE="$PWD/stage-x86_64"
+DESTDIR="$X86_STAGE" cmake --install build
 cmake "${CMAKE_COMMON[@]}" "$CMAKE_ARCH_ARM64" \
 	-DWEBP_BUILD_ANIM_UTILS=OFF \
 	-DWEBP_BUILD_CWEBP=OFF \
@@ -312,8 +318,11 @@ cmake "${CMAKE_COMMON[@]}" "$CMAKE_ARCH_ARM64" \
 	-DBUILD_SHARED_LIBS=ON \
 	-B build-arm64
 make -C build-arm64 "-j$NPROCS"
-merge_binaries $(realpath build) $(realpath build-arm64)
-make -C build install
+echo "Staging arm64 build..."
+ARM_STAGE="$PWD/stage-arm64"
+DESTDIR="$ARM_STAGE" cmake --install build-arm64
+echo "Creating universal build..."
+merge_installations "$X86_STAGE$INSTALLDIR" "$ARM_STAGE$INSTALLDIR" "$INSTALLDIR"
 cd ..
 
 echo "Installing SDL3..."
@@ -332,6 +341,7 @@ cmake --install build
 cd ..
 
 echo "Installing FFmpeg..."
+# Have to handle creating universial builds manually with lipo
 rm -fr "ffmpeg-$FFMPEG"
 tar xf "ffmpeg-$FFMPEG.tar.xz"
 cd "ffmpeg-$FFMPEG"
@@ -348,6 +358,7 @@ LDFLAGS="-dead_strip $LDFLAGS" CFLAGS="-Os $CFLAGS" CXXFLAGS="-Os $CXXFLAGS" \
 	--enable-protocol=file
 make "-j$NPROCS"
 cd ..
+echo "Staging x86_64 build..."
 X86_STAGE="$PWD/stage-x86_64"
 DESTDIR="$X86_STAGE" make -C build INSTALL_NAME_DIR="$INSTALLDIR/lib" install
 mkdir build-arm64
@@ -363,8 +374,10 @@ LDFLAGS="-dead_strip $LDFLAGS" CFLAGS="-Os $CFLAGS" CXXFLAGS="-Os $CXXFLAGS" \
 	--enable-protocol=file
 make "-j$NPROCS"
 cd ..
+echo "Staging arm64 build..."
 ARM_STAGE="$PWD/stage-arm64"
 DESTDIR="$ARM_STAGE" make -C build-arm64 INSTALL_NAME_DIR="$INSTALLDIR/lib" install
+echo "Creating universal build..."
 merge_installations "$X86_STAGE$INSTALLDIR" "$ARM_STAGE$INSTALLDIR" "$INSTALLDIR"
 cd ..
 

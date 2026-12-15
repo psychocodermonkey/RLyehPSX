@@ -38,17 +38,17 @@ echo "FFmpeg dependencies directory is $DEPSINSTALLDIR"
 
 FFMPEG=9.1
 LAME=3.100
-LIBVPX=1.14.1
+LIBVPX=1.17.0
 FDK_AAC=0fc0e0e0b89de3becd5f099eae725f13eeecc0d1
-LIBAOM=3ab84a7710ee34db3e43b3e61c7d69ab80276a33
+LIBAOM=fc5cf6a132697487fbaa9965b249012e0238768f 		# v3.12.1
 LIBOGG=1.3.5
 LIBVORBIS=1.3.7
 LIBTHEORA=1.1.1
-FLAC=1.4.3
+FLAC=1.5.0
 SPEEX=1.2.0
 AMF=1.5.3
 OPUS=1.5.2
-SVT_AV1=3.1.2
+SVT_AV1=4.3.1
 
 # Encoder list from freedesktop SDK, which apparently came from Fedora.
 # Disabled list: av1_qsv h264_qsv hevc_qsv mjpeg_qsv mpeg2_qsv vc1_qsv vp8_qsv vp9_qsv
@@ -139,7 +139,7 @@ if [ "$SKIP_DOWNLOAD" != true ]; then
 		curl -C - -L -O "https://downloads.xiph.org/releases/opus/opus-$OPUS.tar.gz"
 	fi
 	if [ ! -f "SVT-AV1-$SVT_AV1.tar.gz" ]; then
-		curl -C - -L -O "https://gitlab.com/AOMediaCodec/SVT-AV1/-/archive/v$SVT_AV1/SVT-AV1-$SVT_AV1.tar.gz"
+		curl -C - -L -o "SVT-AV1-$SVT_AV1.tar.gz" "https://github.com/AOMediaCodec/SVT-AV1/archive/refs/tags/v$SVT_AV1.tar.gz"
 	fi
 fi
 
@@ -147,16 +147,16 @@ cat > SHASUMS <<EOF
 0f521ad98041f8001147cded4a660127f18b1c27a801a5cd691bda1fa48381be  AMF-headers-v$AMF.tar.gz
 7322744f239a0d8460fde84e92cca77f2fe9d7e25a213789659df9e86b696b42  fdk-aac-stripped-$FDK_AAC.tar.gz
 1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433  ffmpeg-$FFMPEG.tar.xz
-6c58e69cd22348f441b861092b825e591d0b822e106de6eb0ee4d05d27205b70  flac-$FLAC.tar.xz
+f2c1c76592a82ffff8413ba3c4a1299b6c7ab06c734dee03fd88630485c2b920  flac-$FLAC.tar.xz
 ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e  lame-$LAME.tar.gz
 0eb4b4b9420a0f51db142ba3f9c64b333f826532dc0f48c6410ae51f4799b664  libogg-$LIBOGG.tar.gz
 b6ae1ee2fa3d42ac489287d3ec34c5885730b1296f0801ae577a35193d3affbc  libtheora-$LIBTHEORA.tar.bz2
 0e982409a9c3fc82ee06e08205b1355e5c6aa4c36bca58146ef399621b0ce5ab  libvorbis-$LIBVORBIS.tar.gz
 b6ae1ee2fa3d42ac489287d3ec34c5885730b1296f0801ae577a35193d3affbc  libtheora-$LIBTHEORA.tar.bz2
-901747254d80a7937c933d03bd7c5d41e8e6c883e0665fadcb172542167c7977  libvpx-$LIBVPX.tar.gz
+1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a  libvpx-$LIBVPX.tar.gz
 65c1d2f78b9f2fb20082c38cbe47c951ad5839345876e46941612ee87f9a7ce1  opus-$OPUS.tar.gz
 eaae8af0ac742dc7d542c9439ac72f1f385ce838392dc849cae4536af9210094  speex-$SPEEX.tar.gz
-084720e7818cec7cb38d31ab478478b910d643fe5b13fc2cfcbd9da9c9d5c84b  SVT-AV1-$SVT_AV1.tar.gz
+ad94f481cb74821af183f37f4533fc52324b76ffbd98ec7723e282bab0cf9fc4  SVT-AV1-$SVT_AV1.tar.gz
 EOF
 
 sha256sum -c SHASUMS
@@ -280,9 +280,9 @@ make install
 cd ../..
 
 echo "Building SVT-AV1..."
-rm -fr SVT-AV1-v$SVT_AV1-*
+rm -fr SVT-AV1-v$SVT_AV1
 tar xf "SVT-AV1-$SVT_AV1.tar.gz"
-cd SVT-AV1-v$SVT_AV1-*
+cd SVT-AV1-$SVT_AV1
 cmake -B build-ds -G Ninja -DCMAKE_INSTALL_PREFIX="$DEPSINSTALLDIR" -DCMAKE_PREFIX_PATH="$DEPSINSTALLDIR" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF
 cmake --build build-ds --parallel
 cmake --install build-ds
