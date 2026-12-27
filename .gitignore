@@ -50,3 +50,4 @@ __pycache__
 
 # External tool work and staging files and directories
 .obsidian
+tmp/

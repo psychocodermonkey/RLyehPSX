@@ -1,5 +1,4 @@
 # Dependencies
 
-- [Vendored dependencies](vendored_dependencies.md) records third-party source under `dep/` and related provenance and update notes.
-
-Future guides can document the locally built dependency set and the steps for updating it.
+- [Vendored dependencies](vendored_dependencies.md) records third-party source under `dep/`, including versions, licenses, platform scope, and known modifications.
+- [Fetched dependencies](fetched_dependencies.md) records the pinned sources built by the macOS and Linux dependency scripts, including upstream links and local patches.

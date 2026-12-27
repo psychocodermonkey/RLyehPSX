@@ -24,12 +24,61 @@ merge_binaries() {
   popd
 }
 
+merge_installations() {
+  local X86DIR="$1" ARMDIR="$2" INSTALLDIR="$3"
+  local SOURCE OTHER BIN COUNTERPART INSTALLED TYPE REL
+  local IFS
+
+  if [ ! -d "$X86DIR" ] || [ ! -d "$ARMDIR" ]; then
+    echo "Missing staged installation: $X86DIR or $ARMDIR" >&2
+    return 1
+  fi
+
+  for REL in include lib/pkgconfig; do
+    if [ -e "$X86DIR/$REL" ] || [ -e "$ARMDIR/$REL" ]; then
+      diff -qr "$X86DIR/$REL" "$ARMDIR/$REL" || {
+        echo "Staged installation metadata differs: $REL" >&2
+        return 1
+      }
+    fi
+  done
+
+  for SOURCE in "$X86DIR" "$ARMDIR"; do
+    if [ "$SOURCE" = "$X86DIR" ]; then OTHER="$ARMDIR"; else OTHER="$X86DIR"; fi
+    while IFS= read -r BIN; do
+      TYPE=$(file "$BIN") || return 1
+      if [[ "$TYPE" == *"Mach-O "* ]]; then
+        COUNTERPART="$OTHER/${BIN#"$SOURCE/"}"
+        if [ ! -f "$COUNTERPART" ] || ! file "$COUNTERPART" | grep -q 'Mach-O '; then
+          echo "Missing Mach-O architecture counterpart: $COUNTERPART" >&2
+          return 1
+        fi
+      fi
+    done < <(find "$SOURCE" -type f)
+  done
+
+  merge_binaries "$X86DIR" "$ARMDIR"
+  mkdir -p "$INSTALLDIR"
+  cp -a "$X86DIR/." "$INSTALLDIR/"
+
+  while IFS= read -r BIN; do
+    TYPE=$(file "$BIN") || return 1
+    if [[ "$TYPE" == *"Mach-O "* ]]; then
+      INSTALLED="$INSTALLDIR/${BIN#"$X86DIR/"}"
+      if ! lipo -verify_arch x86_64 "$INSTALLED" || ! lipo -verify_arch arm64 "$INSTALLED"; then
+        echo "Installed binary is not universal: $INSTALLED" >&2
+        return 1
+      fi
+    fi
+  done < <(find "$X86DIR" -type f)
+}
+
 if [ "$#" -ne 1 ]; then
     echo "Syntax: $0 <output directory>"
     exit 1
 fi
 
-export MACOSX_DEPLOYMENT_TARGET=11.0
+export MACOSX_DEPLOYMENT_TARGET=14.4
 
 NPROCS="$(getconf _NPROCESSORS_ONLN)"
 SCRIPTDIR=$(realpath $(dirname "${BASH_SOURCE[0]}"))
@@ -38,25 +87,25 @@ if [ "${INSTALLDIR:0:1}" != "/" ]; then
 	INSTALLDIR="$PWD/$INSTALLDIR"
 fi
 
-FREETYPE=2.13.3
-HARFBUZZ=9.0.0
-SDL3=3.4.14
+FREETYPE=2.15.0
+HARFBUZZ=15.2.0
+SDL3=3.4.22
 ZSTD=1.5.6
-LIBPNG=1.6.43
-LIBJPEGTURBO=3.0.3
-LIBWEBP=1.4.0
+LIBPNG=1.6.59
+LIBJPEGTURBO=3.2.1
+LIBWEBP=1.6.0
 PLUTOSVG=0.0.8
 # PlutoVG pin rationale:
 # - selected as current upstream release
 # - satisfies PlutoSVG 0.0.8 CMake requirement: find_package(plutovg 1.0.0 ...)
 PLUTOVG=1.3.3
-FFMPEG=7.1.5
-MOLTENVK=1.2.9
-QT=6.7.2
+FFMPEG=9.1
+MOLTENVK=1.4.2
+QT=6.12.1
 SHADERC=2026.3
 
-CPUINFO=66ee79c038d70dad9f08705b2c9b3e58f6d8f512
-SPIRV_CROSS=vulkan-sdk-1.3.290.0
+CPUINFO=0d9e8c783663a96e299a6d9ee5ae5bb5ed96e07a
+SPIRV_CROSS=vulkan-sdk-1.4.363.0
 
 mkdir -p deps-build
 cd deps-build
@@ -70,28 +119,28 @@ CMAKE_COMMON=(
 	-DCMAKE_SHARED_LINKER_FLAGS="-dead_strip -dead_strip_dylibs"
 	-DCMAKE_PREFIX_PATH="$INSTALLDIR"
 	-DCMAKE_INSTALL_PREFIX="$INSTALLDIR"
-	-DCMAKE_INSTALL_NAME_DIR='$<INSTALL_PREFIX>/lib'
+	-DCMAKE_INSTALL_NAME_DIR="$INSTALLDIR/lib"
 )
 CMAKE_ARCH_X64=-DCMAKE_OSX_ARCHITECTURES="x86_64"
 CMAKE_ARCH_ARM64=-DCMAKE_OSX_ARCHITECTURES="arm64"
 CMAKE_ARCH_UNIVERSAL=-DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
 
 cat > SHASUMS <<EOF
-0550350666d427c74daeb85d5ac7bb353acba5f76956395995311a9c6f063289  freetype-$FREETYPE.tar.xz
-b7e481b109d19aefdba31e9f5888aa0cdfbe7608fed9a43494c060ce1f8a34d2  harfbuzz-$HARFBUZZ.tar.gz
-6a5ca0652392a2d7c9db2ae5b40210843c0bbc081cbd410825ab00cc59f14a6c  libpng-$LIBPNG.tar.xz
-343e789069fc7afbcdfe44dbba7dbbf45afa98a15150e079a38e60e44578865d  libjpeg-turbo-$LIBJPEGTURBO.tar.gz
-61f873ec69e3be1b99535634340d5bde750b2e4447caa1db9f61be3fd49ab1e5  libwebp-$LIBWEBP.tar.gz
-30d4aa2b3037718142b32dffd4e72f917ebb6cc5227150e7bb9c45efb2153aeb  SDL3-$SDL3.tar.gz
+93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5  freetype-$FREETYPE.tar.xz
+4e0a74d85b38a5ade5e4556e00d07fbfb9fa6b0ef24816949d46518fea89e2df  harfbuzz-$HARFBUZZ.tar.gz
+2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5  libpng-$LIBPNG.tar.gz
+c27ad72a68da151177929aa969ae773a2da5ac2af9ce946079314fdac8cece7f  libjpeg-turbo-$LIBJPEGTURBO.tar.gz
+e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564  libwebp-$LIBWEBP.tar.gz
+60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427  SDL3-$SDL3.tar.gz
 8c29e06cf42aacc1eafc4077ae2ec6c6fcb96a626157e0593d5e82a34fd403c1  zstd-$ZSTD.tar.gz
-de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f  ffmpeg-$FFMPEG.tar.xz
-f415a09385030c6510a936155ce211f617c31506db5fbc563e804345f1ecf56e  v$MOLTENVK.tar.gz
-c5f22a5e10fb162895ded7de0963328e7307611c688487b5d152c9ee64767599  qtbase-everywhere-src-$QT.tar.xz
-e1a1d8785fae67d16ad0a443b01d5f32663a6b68d275f1806ebab257485ce5d6  qtimageformats-everywhere-src-$QT.tar.xz
-fb0d1286a35be3583fee34aeb5843c94719e07193bdf1d4d8b0dc14009caef01  qtsvg-everywhere-src-$QT.tar.xz
-58e855ad1b2533094726c8a425766b63a04a0eede2ed85086860e54593aa4b2a  qttools-everywhere-src-$QT.tar.xz
-9845780b5dc1b7279d57836db51aeaf2e4a1160c42be09750616f39157582ca9  qttranslations-everywhere-src-$QT.tar.xz
-e3d09aa27ec50da6310da45d1ec6b2e903c367a1455d8ee350bda12b9dedf556  cpuinfo-$CPUINFO.tar.gz
+1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433  ffmpeg-$FFMPEG.tar.xz
+6864db532f1dbbdb621a8d0ec13f24edae318fd9269dd3dd0cdff791334bb1cb  v$MOLTENVK.tar.gz
+cd837bb9fd631e20439a04eaa0c2f252f19ad92fdf5adf10229d0fbc2fab2d53  qtbase-everywhere-src-$QT.tar.xz
+20a40732228cf0734c5b2335d4a816c1cab97dcdcc6d13073c0b1065e1c6c608  qtimageformats-everywhere-src-$QT.tar.xz
+6a7157a9a0556a129ae6582c7fbe57a0d6c0b83083cfcbd38d5d4a93b30c46e1  qtsvg-everywhere-src-$QT.tar.xz
+0d3d1a7eba32d1477f36211fb527c2c75f60cb10f3ddc41fdb804fd94147b640  qttools-everywhere-src-$QT.tar.xz
+5d537a0b849df9a0586fb20435ce232bc3e21e95025134f6ea8f5cc19622158a  qttranslations-everywhere-src-$QT.tar.xz
+5df2d76b52acb005e5b8df27fccbf7e4848a45f14bb21d1f85c2f77e4684038c  cpuinfo-$CPUINFO.tar.gz
 49d5cfe772d3aa10cd4879f2f6e189f5083c08e4c8ea01bf3d5b87c97dfca7d2  plutosvg-$PLUTOSVG.tar.gz
 2b0d17a6e016f47b86f9c00e2cb82600041b1ea1f7d2a00c2d46ae542cbfed3c  plutovg-$PLUTOVG.tar.gz
 ee493ccf1b3038b4ef2fe024664c5eb2dc4bcc1f6b05b33e3909de0e19c81024  shaderc-$SHADERC.tar.gz
@@ -100,18 +149,18 @@ EOF
 curl -L \
 	-o "freetype-$FREETYPE.tar.xz" "https://sourceforge.net/projects/freetype/files/freetype2/$FREETYPE/freetype-$FREETYPE.tar.xz/download" \
 	-o "harfbuzz-$HARFBUZZ.tar.gz" "https://github.com/harfbuzz/harfbuzz/archive/refs/tags/$HARFBUZZ.tar.gz" \
-	-O "https://downloads.sourceforge.net/project/libpng/libpng16/$LIBPNG/libpng-$LIBPNG.tar.xz" \
+	-o "libpng-$LIBPNG.tar.gz" "https://github.com/pnggroup/libpng/archive/refs/tags/v$LIBPNG.tar.gz" \
 	-O "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/$LIBJPEGTURBO/libjpeg-turbo-$LIBJPEGTURBO.tar.gz" \
 	-O "https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$LIBWEBP.tar.gz" \
 	-O "https://github.com/libsdl-org/SDL/releases/download/release-$SDL3/SDL3-$SDL3.tar.gz" \
 	-O "https://github.com/facebook/zstd/releases/download/v$ZSTD/zstd-$ZSTD.tar.gz" \
 	-O "https://ffmpeg.org/releases/ffmpeg-$FFMPEG.tar.xz" \
 	-O "https://github.com/KhronosGroup/MoltenVK/archive/refs/tags/v$MOLTENVK.tar.gz" \
-	-O "https://download.qt.io/archive/qt/${QT%.*}/$QT/submodules/qtbase-everywhere-src-$QT.tar.xz" \
-	-O "https://download.qt.io/archive/qt/${QT%.*}/$QT/submodules/qtimageformats-everywhere-src-$QT.tar.xz" \
-	-O "https://download.qt.io/archive/qt/${QT%.*}/$QT/submodules/qtsvg-everywhere-src-$QT.tar.xz" \
-	-O "https://download.qt.io/archive/qt/${QT%.*}/$QT/submodules/qttools-everywhere-src-$QT.tar.xz" \
-	-O "https://download.qt.io/archive/qt/${QT%.*}/$QT/submodules/qttranslations-everywhere-src-$QT.tar.xz" \
+	-O "https://download.qt.io/official_releases/qt/${QT%.*}/$QT/submodules/qtbase-everywhere-src-$QT.tar.xz" \
+	-O "https://download.qt.io/official_releases/qt/${QT%.*}/$QT/submodules/qtimageformats-everywhere-src-$QT.tar.xz" \
+	-O "https://download.qt.io/official_releases/qt/${QT%.*}/$QT/submodules/qtsvg-everywhere-src-$QT.tar.xz" \
+	-O "https://download.qt.io/official_releases/qt/${QT%.*}/$QT/submodules/qttools-everywhere-src-$QT.tar.xz" \
+	-O "https://download.qt.io/official_releases/qt/${QT%.*}/$QT/submodules/qttranslations-everywhere-src-$QT.tar.xz" \
 	-o "cpuinfo-$CPUINFO.tar.gz" "https://github.com/pytorch/cpuinfo/archive/$CPUINFO.tar.gz" \
 	-o "plutosvg-$PLUTOSVG.tar.gz" "https://github.com/sammycage/plutosvg/archive/refs/tags/v$PLUTOSVG.tar.gz" \
 	-o "plutovg-$PLUTOVG.tar.gz" "https://github.com/sammycage/plutovg/archive/refs/tags/v$PLUTOVG.tar.gz" \
@@ -125,7 +174,7 @@ fi
 
 echo "Installing libpng..."
 rm -fr "libpng-$LIBPNG"
-tar xf "libpng-$LIBPNG.tar.xz"
+tar xf "libpng-$LIBPNG.tar.gz"
 cd "libpng-$LIBPNG"
 cmake "${CMAKE_COMMON[@]}" "$CMAKE_ARCH_X64" \
 	-DBUILD_SHARED_LIBS=ON \
@@ -151,11 +200,17 @@ cd "libjpeg-turbo-$LIBJPEGTURBO"
 cmake "${CMAKE_COMMON[@]}" "$CMAKE_ARCH_X64" \
 	-DENABLE_STATIC=OFF \
 	-DENABLE_SHARED=ON \
+	-DWITH_TURBOJPEG=OFF \
+	-DWITH_TOOLS=OFF \
+	-DWITH_TESTS=OFF \
 	-B build
 make -C build "-j$NPROCS"
 cmake "${CMAKE_COMMON[@]}" "$CMAKE_ARCH_ARM64" \
 	-DENABLE_STATIC=OFF \
 	-DENABLE_SHARED=ON \
+	-DWITH_TURBOJPEG=OFF \
+	-DWITH_TOOLS=OFF \
+	-DWITH_TESTS=OFF \
 	-B build-arm64
 make -C build-arm64 "-j$NPROCS"
 merge_binaries $(realpath build) $(realpath build-arm64)
@@ -203,6 +258,9 @@ cd "harfbuzz-$HARFBUZZ"
 cmake "${CMAKE_COMMON[@]}" "$CMAKE_ARCH_UNIVERSAL" \
 	-DBUILD_SHARED_LIBS=ON \
 	-DHB_BUILD_UTILS=OFF \
+	-DHB_BUILD_RASTER=OFF \
+	-DHB_BUILD_VECTOR=OFF \
+	-DHB_BUILD_GPU=OFF \
 	-B build
 cmake --build build --parallel
 cmake --install build
@@ -225,6 +283,9 @@ cmake --install build
 cd ..
 
 echo "Installing WebP..."
+# libwebp 1.6.0 cannot configure a universal build with SIMD enabled.
+# Build each architecture separately and merge the staged installations.
+# TODO: Retry a direct universal build when a release includes the upstream fix.
 rm -fr "libwebp-$LIBWEBP"
 tar xf "libwebp-$LIBWEBP.tar.gz"
 cd "libwebp-$LIBWEBP"
@@ -241,6 +302,9 @@ cmake "${CMAKE_COMMON[@]}" "$CMAKE_ARCH_X64" \
 	-DBUILD_SHARED_LIBS=ON \
 	-B build
 make -C build "-j$NPROCS"
+echo "Staging x86_64 build..."
+X86_STAGE="$PWD/stage-x86_64"
+DESTDIR="$X86_STAGE" cmake --install build
 cmake "${CMAKE_COMMON[@]}" "$CMAKE_ARCH_ARM64" \
 	-DWEBP_BUILD_ANIM_UTILS=OFF \
 	-DWEBP_BUILD_CWEBP=OFF \
@@ -254,8 +318,11 @@ cmake "${CMAKE_COMMON[@]}" "$CMAKE_ARCH_ARM64" \
 	-DBUILD_SHARED_LIBS=ON \
 	-B build-arm64
 make -C build-arm64 "-j$NPROCS"
-merge_binaries $(realpath build) $(realpath build-arm64)
-make -C build install
+echo "Staging arm64 build..."
+ARM_STAGE="$PWD/stage-arm64"
+DESTDIR="$ARM_STAGE" cmake --install build-arm64
+echo "Creating universal build..."
+merge_installations "$X86_STAGE$INSTALLDIR" "$ARM_STAGE$INSTALLDIR" "$INSTALLDIR"
 cd ..
 
 echo "Installing SDL3..."
@@ -274,6 +341,7 @@ cmake --install build
 cd ..
 
 echo "Installing FFmpeg..."
+# Have to handle creating universial builds manually with lipo
 rm -fr "ffmpeg-$FFMPEG"
 tar xf "ffmpeg-$FFMPEG.tar.xz"
 cd "ffmpeg-$FFMPEG"
@@ -290,6 +358,9 @@ LDFLAGS="-dead_strip $LDFLAGS" CFLAGS="-Os $CFLAGS" CXXFLAGS="-Os $CXXFLAGS" \
 	--enable-protocol=file
 make "-j$NPROCS"
 cd ..
+echo "Staging x86_64 build..."
+X86_STAGE="$PWD/stage-x86_64"
+DESTDIR="$X86_STAGE" make -C build INSTALL_NAME_DIR="$INSTALLDIR/lib" install
 mkdir build-arm64
 cd build-arm64
 LDFLAGS="-dead_strip $LDFLAGS" CFLAGS="-Os $CFLAGS" CXXFLAGS="-Os $CXXFLAGS" \
@@ -303,10 +374,12 @@ LDFLAGS="-dead_strip $LDFLAGS" CFLAGS="-Os $CFLAGS" CXXFLAGS="-Os $CXXFLAGS" \
 	--enable-protocol=file
 make "-j$NPROCS"
 cd ..
-merge_binaries $(realpath build) $(realpath build-arm64)
-cd build
-make install
-cd ../..
+echo "Staging arm64 build..."
+ARM_STAGE="$PWD/stage-arm64"
+DESTDIR="$ARM_STAGE" make -C build-arm64 INSTALL_NAME_DIR="$INSTALLDIR/lib" install
+echo "Creating universal build..."
+merge_installations "$X86_STAGE$INSTALLDIR" "$ARM_STAGE$INSTALLDIR" "$INSTALLDIR"
+cd ..
 
 # MoltenVK already builds universal binaries, nothing special to do here.
 echo "Installing MoltenVK..."
@@ -323,62 +396,11 @@ rm -fr "qtbase-everywhere-src-$QT"
 tar xf "qtbase-everywhere-src-$QT.tar.xz"
 cd "qtbase-everywhere-src-$QT"
 
-# Temporary Qt 6.7.2 compatibility workaround for Apple Clang 21.
-#
-# Apple Clang 21 reports __has_builtin(__yield) but requires <arm_acle.h> to
-# declare it. Prefer the ARM-specific builtin, as current upstream Qt does.
-# Remove this patch when upgrading Qt to 6.12 or a version that contains the
-# upstream ordering change.
-patch -u src/corelib/thread/qyieldcpu.h <<EOF
---- qyieldcpu.h
-+++ qyieldcpu.h
-@@ -31,8 +31,22 @@
- #ifdef __cplusplus
-     noexcept
- #endif
- {
--#if __has_builtin(__yield)
-+#if __has_builtin(__builtin_arm_yield)
-+    __builtin_arm_yield();
-+
-+/*
-+ * Temporary Apple Clang 21 workaround. Qt 6.7.2 originally tested
-+ * __yield first:
-+ *
-+ * #if __has_builtin(__yield)
-+ *     __yield();              // Generic
-+ * #endif
-+ *
-+ * Remove this comment and the preceding __builtin_arm_yield branch when
-+ * upgrading Qt to a release that contains the upstream fix.
-+ */
-+#elif __has_builtin(__yield)
-     __yield();              // Generic
- #elif defined(_YIELD_PROCESSOR) && defined(Q_CC_MSVC)
-     _YIELD_PROCESSOR();     // Generic; MSVC's <atomic>
-EOF
-
-# since we don't have a direct reference to QtSvg, it doesn't deployed directly from the main binary
-# (only indirectly from iconengines), and the libqsvg.dylib imageformat plugin does not get deployed.
-# We could run macdeployqt twice, but that's even more janky than patching it.
-
-# https://github.com/qt/qtbase/commit/7b018629c3c3ab23665bf1da00c43c1546042035
-# The QProcess default wait time of 30s may be too short in e.g. CI environments where processes may be blocked
-# for a longer time waiting for CPU or IO.
-
+# macdeployqt skips qsvg without a direct QtSvg link, although PSX uses it through icon engines.
 patch -u src/tools/macdeployqt/shared/shared.cpp <<EOF
 --- shared.cpp
 +++ shared.cpp
-@@ -152,7 +152,7 @@
-     LogDebug() << " inspecting" << binaryPath;
-     QProcess otool;
-     otool.start("otool", QStringList() << "-L" << binaryPath);
--    otool.waitForFinished();
-+    otool.waitForFinished(-1);
-
-     if (otool.exitStatus() != QProcess::NormalExit || otool.exitCode() != 0) {
-         LogError() << otool.readAllStandardError();
-@@ -1122,14 +1122,8 @@
+@@ -1167,14 +1167,8 @@
          addPlugins(QStringLiteral("networkinformation"));
      }
 

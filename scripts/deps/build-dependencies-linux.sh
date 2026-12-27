@@ -70,25 +70,25 @@ if [ "${INSTALLDIR:0:1}" != "/" ]; then
 	INSTALLDIR="$PWD/$INSTALLDIR"
 fi
 
-FREETYPE=2.13.3
-HARFBUZZ=9.0.0
-LIBBACKTRACE=ad106d5fdd5d960bd33fae1c48a351af567fd075
-LIBJPEGTURBO=3.0.3
-LIBPNG=1.6.43
-LIBWEBP=1.4.0
-SDL3=3.4.14
-QT=6.7.2
+FREETYPE=2.15.0
+HARFBUZZ=15.2.0
+LIBBACKTRACE=0b9b49cf4a2c9229fc052d6716e1528b2f23e91a
+LIBJPEGTURBO=3.2.1
+LIBPNG=1.6.59
+LIBWEBP=1.6.0
+SDL3=3.4.22
+QT=6.12.1
 ZSTD=1.5.6
 SHADERC=2026.3
 
-CPUINFO=66ee79c038d70dad9f08705b2c9b3e58f6d8f512
+CPUINFO=0d9e8c783663a96e299a6d9ee5ae5bb5ed96e07a
 PLUTOSVG=0.0.8
 # PlutoVG pin rationale:
 # - selected as current upstream release
 # - satisfies PlutoSVG 0.0.8 CMake requirement: find_package(plutovg 1.0.0 ...)
 # - NOT a proven historical pin used during PlutoSVG 0.0.8 development
 PLUTOVG=1.3.3
-SPIRV_CROSS=vulkan-sdk-1.3.290.0
+SPIRV_CROSS=vulkan-sdk-1.4.363.0
 
 mkdir -p deps-build
 cd deps-build
@@ -105,9 +105,9 @@ if [ "$SKIP_DOWNLOAD" != true ]; then
 fi
 
 cat > SHASUMS <<EOF
-fd6f417fe9e3a071cf1424a5152d926a34c4a3c5070745470be6cf12a404ed79  $LIBBACKTRACE.zip
-30d4aa2b3037718142b32dffd4e72f917ebb6cc5227150e7bb9c45efb2153aeb  SDL3-$SDL3.tar.gz
-e3d09aa27ec50da6310da45d1ec6b2e903c367a1455d8ee350bda12b9dedf556  cpuinfo-$CPUINFO.tar.gz
+91a99d12b3cab07d60569fc88527c92614e1880bbcacc1faac812a5d4e97bf9b  $LIBBACKTRACE.zip
+60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427  SDL3-$SDL3.tar.gz
+5df2d76b52acb005e5b8df27fccbf7e4848a45f14bb21d1f85c2f77e4684038c  cpuinfo-$CPUINFO.tar.gz
 49d5cfe772d3aa10cd4879f2f6e189f5083c08e4c8ea01bf3d5b87c97dfca7d2  plutosvg-$PLUTOSVG.tar.gz
 2b0d17a6e016f47b86f9c00e2cb82600041b1ea1f7d2a00c2d46ae542cbfed3c  plutovg-$PLUTOVG.tar.gz
 ee493ccf1b3038b4ef2fe024664c5eb2dc4bcc1f6b05b33e3909de0e19c81024  shaderc-$SHADERC.tar.gz
@@ -118,7 +118,7 @@ if [ "$SKIP_FREETYPE" != true ]; then
 		curl -C - -L -o "freetype-$FREETYPE.tar.xz" "https://sourceforge.net/projects/freetype/files/freetype2/$FREETYPE/freetype-$FREETYPE.tar.xz/download"
 	fi
 	cat >> SHASUMS <<EOF
-0550350666d427c74daeb85d5ac7bb353acba5f76956395995311a9c6f063289  freetype-$FREETYPE.tar.xz
+93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5  freetype-$FREETYPE.tar.xz
 EOF
 fi
 if [ "$SKIP_HARFBUZZ" != true ]; then
@@ -126,7 +126,7 @@ if [ "$SKIP_HARFBUZZ" != true ]; then
 		curl -C - -L -o "harfbuzz-$HARFBUZZ.tar.gz" "https://github.com/harfbuzz/harfbuzz/archive/refs/tags/$HARFBUZZ.tar.gz"
 	fi
 	cat >> SHASUMS <<EOF
-b7e481b109d19aefdba31e9f5888aa0cdfbe7608fed9a43494c060ce1f8a34d2  harfbuzz-$HARFBUZZ.tar.gz
+4e0a74d85b38a5ade5e4556e00d07fbfb9fa6b0ef24816949d46518fea89e2df  harfbuzz-$HARFBUZZ.tar.gz
 EOF
 fi
 if [ "$SKIP_LIBJPEG" != true ]; then
@@ -134,15 +134,15 @@ if [ "$SKIP_LIBJPEG" != true ]; then
 		curl -C - -L -O "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/$LIBJPEGTURBO/libjpeg-turbo-$LIBJPEGTURBO.tar.gz"
 	fi
 	cat >> SHASUMS <<EOF
-343e789069fc7afbcdfe44dbba7dbbf45afa98a15150e079a38e60e44578865d  libjpeg-turbo-$LIBJPEGTURBO.tar.gz
+c27ad72a68da151177929aa969ae773a2da5ac2af9ce946079314fdac8cece7f  libjpeg-turbo-$LIBJPEGTURBO.tar.gz
 EOF
 fi
 if [ "$SKIP_LIBPNG" != true ]; then
 	if [ "$SKIP_DOWNLOAD" != true ]; then
-		curl -C - -L -O "https://downloads.sourceforge.net/project/libpng/libpng16/$LIBPNG/libpng-$LIBPNG.tar.xz"
+		curl -C - -L -o "libpng-$LIBPNG.tar.gz" "https://github.com/pnggroup/libpng/archive/refs/tags/v$LIBPNG.tar.gz"
 	fi
 	cat >> SHASUMS <<EOF
-6a5ca0652392a2d7c9db2ae5b40210843c0bbc081cbd410825ab00cc59f14a6c  libpng-$LIBPNG.tar.xz
+2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5  libpng-$LIBPNG.tar.gz
 EOF
 fi
 if [ "$SKIP_LIBWEBP" != true ]; then
@@ -150,7 +150,7 @@ if [ "$SKIP_LIBWEBP" != true ]; then
 		curl -C - -L -O "https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$LIBWEBP.tar.gz"
 	fi
 	cat >> SHASUMS <<EOF
-61f873ec69e3be1b99535634340d5bde750b2e4447caa1db9f61be3fd49ab1e5  libwebp-$LIBWEBP.tar.gz
+e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564  libwebp-$LIBWEBP.tar.gz
 EOF
 fi
 if [ "$SKIP_ZSTD" != true ]; then
@@ -164,20 +164,20 @@ fi
 if [ "$SKIP_QT" != true ]; then
 	if [ "$SKIP_DOWNLOAD" != true ]; then
 		curl -C - -L \
-			-O "https://download.qt.io/archive/qt/${QT%.*}/$QT/submodules/qtbase-everywhere-src-$QT.tar.xz" \
-			-O "https://download.qt.io/archive/qt/${QT%.*}/$QT/submodules/qtimageformats-everywhere-src-$QT.tar.xz" \
-			-O "https://download.qt.io/archive/qt/${QT%.*}/$QT/submodules/qtsvg-everywhere-src-$QT.tar.xz" \
-			-O "https://download.qt.io/archive/qt/${QT%.*}/$QT/submodules/qttools-everywhere-src-$QT.tar.xz" \
-			-O "https://download.qt.io/archive/qt/${QT%.*}/$QT/submodules/qttranslations-everywhere-src-$QT.tar.xz" \
-			-O "https://download.qt.io/archive/qt/${QT%.*}/$QT/submodules/qtwayland-everywhere-src-$QT.tar.xz"
+			-O "https://download.qt.io/official_releases/qt/${QT%.*}/$QT/submodules/qtbase-everywhere-src-$QT.tar.xz" \
+			-O "https://download.qt.io/official_releases/qt/${QT%.*}/$QT/submodules/qtimageformats-everywhere-src-$QT.tar.xz" \
+			-O "https://download.qt.io/official_releases/qt/${QT%.*}/$QT/submodules/qtsvg-everywhere-src-$QT.tar.xz" \
+			-O "https://download.qt.io/official_releases/qt/${QT%.*}/$QT/submodules/qttools-everywhere-src-$QT.tar.xz" \
+			-O "https://download.qt.io/official_releases/qt/${QT%.*}/$QT/submodules/qttranslations-everywhere-src-$QT.tar.xz" \
+			-O "https://download.qt.io/official_releases/qt/${QT%.*}/$QT/submodules/qtwayland-everywhere-src-$QT.tar.xz"
 	fi
 	cat >> SHASUMS <<EOF
-c5f22a5e10fb162895ded7de0963328e7307611c688487b5d152c9ee64767599  qtbase-everywhere-src-$QT.tar.xz
-e1a1d8785fae67d16ad0a443b01d5f32663a6b68d275f1806ebab257485ce5d6  qtimageformats-everywhere-src-$QT.tar.xz
-fb0d1286a35be3583fee34aeb5843c94719e07193bdf1d4d8b0dc14009caef01  qtsvg-everywhere-src-$QT.tar.xz
-58e855ad1b2533094726c8a425766b63a04a0eede2ed85086860e54593aa4b2a  qttools-everywhere-src-$QT.tar.xz
-9845780b5dc1b7279d57836db51aeaf2e4a1160c42be09750616f39157582ca9  qttranslations-everywhere-src-$QT.tar.xz
-a2a057e1dd644bd44abb9990fecc194b2e25c2e0f39e81aa9fee4c1e5e2a8a5b  qtwayland-everywhere-src-$QT.tar.xz
+cd837bb9fd631e20439a04eaa0c2f252f19ad92fdf5adf10229d0fbc2fab2d53  qtbase-everywhere-src-$QT.tar.xz
+20a40732228cf0734c5b2335d4a816c1cab97dcdcc6d13073c0b1065e1c6c608  qtimageformats-everywhere-src-$QT.tar.xz
+6a7157a9a0556a129ae6582c7fbe57a0d6c0b83083cfcbd38d5d4a93b30c46e1  qtsvg-everywhere-src-$QT.tar.xz
+0d3d1a7eba32d1477f36211fb527c2c75f60cb10f3ddc41fdb804fd94147b640  qttools-everywhere-src-$QT.tar.xz
+5d537a0b849df9a0586fb20435ce232bc3e21e95025134f6ea8f5cc19622158a  qttranslations-everywhere-src-$QT.tar.xz
+226cafcfd3b8c009f178d157d0772f902f6ee693ee39d219aba50eef0473c143  qtwayland-everywhere-src-$QT.tar.xz
 EOF
 fi
 
@@ -202,7 +202,7 @@ cd ..
 if [ "$SKIP_LIBPNG" != true ]; then
 	echo "Building libpng..."
 	rm -fr "libpng-$LIBPNG"
-	tar xf "libpng-$LIBPNG.tar.xz"
+	tar xf "libpng-$LIBPNG.tar.gz"
 	cd "libpng-$LIBPNG"
 	cmake -DCMAKE_BUILD_TYPE=Release \
 		-DCMAKE_PREFIX_PATH="$INSTALLDIR" \
@@ -229,6 +229,9 @@ if [ "$SKIP_LIBJPEG" != true ]; then
 		-DCMAKE_INSTALL_PREFIX="$INSTALLDIR" \
 		-DENABLE_STATIC=OFF \
 		-DENABLE_SHARED=ON \
+		-DWITH_TURBOJPEG=OFF \
+		-DWITH_TOOLS=OFF \
+		-DWITH_TESTS=OFF \
 		-B build \
 		-G Ninja
 	cmake --build build --parallel
@@ -310,6 +313,9 @@ if [ "$SKIP_FREETYPE" != true ]; then
 			-DCMAKE_INSTALL_PREFIX="$INSTALLDIR" \
 			-DBUILD_SHARED_LIBS=ON \
 			-DHB_BUILD_UTILS=OFF \
+			-DHB_BUILD_RASTER=OFF \
+			-DHB_BUILD_VECTOR=OFF \
+			-DHB_BUILD_GPU=OFF \
 			-B build \
 			-G Ninja
 		cmake --build build --parallel
@@ -410,29 +416,6 @@ if [ "$SKIP_QT" != true ]; then
 	rm -fr "qttools-everywhere-src-$QT"
 	tar xf "qttools-everywhere-src-$QT.tar.xz"
 	cd "qttools-everywhere-src-$QT"
-
-	# Force disable clang scanning, it gets very confused.
-	patch -u configure.cmake <<EOF
---- configure.cmake
-+++ configure.cmake
-@@ -14,12 +14,12 @@
- # Presumably because 6.0 ClangConfig.cmake files are not good enough?
- # In any case explicitly request a minimum version of 8.x for now, otherwise
- # building with CMake will fail at compilation time.
--qt_find_package(WrapLibClang 8 PROVIDED_TARGETS WrapLibClang::WrapLibClang)
-+#qt_find_package(WrapLibClang 8 PROVIDED_TARGETS WrapLibClang::WrapLibClang)
- # special case end
-
--if(TARGET WrapLibClang::WrapLibClang)
--    set(TEST_libclang "ON" CACHE BOOL "Required libclang version found." FORCE)
--endif()
-+#if(TARGET WrapLibClang::WrapLibClang)
-+#    set(TEST_libclang "ON" CACHE BOOL "Required libclang version found." FORCE)
-+#endif()
-
-
-
-EOF
 
 	mkdir build
 	cd build
